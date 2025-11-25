@@ -11,5 +11,5 @@
   version: 0.3.4
 - src: usegalaxy_eu.certbot
   version: 0.1.13
-- src: galaxyproject.gxadmin
-  version: 0.0.14
+- name: galaxyproject.tusd
+  version: 0.0.1
