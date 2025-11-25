@@ -13,3 +13,6 @@
   version: 0.1.13
 - name: galaxyproject.tusd
   version: 0.0.1
+# CVMFS Support
+- src: galaxyproject.cvmfs
+  version: 0.3.3
