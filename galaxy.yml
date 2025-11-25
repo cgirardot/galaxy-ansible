@@ -31,6 +31,8 @@
       when: ansible_os_family == 'Debian'
   roles:
     - galaxyproject.tusd
+    - galaxyproject.repos
+    - galaxyproject.slurm
     - usegalaxy_eu.apptainer
     - galaxyproject.galaxy
     - role: galaxyproject.miniconda
@@ -47,4 +49,6 @@
         minute: "0"
         hour: "0"
         job: "SHELL=/bin/bash source {{ galaxy_venv_dir }}/bin/activate &&  GALAXY_LOG_DIR=/tmp/gxadmin/ GALAXY_ROOT={{ galaxy_root }}/server GALAXY_CONFIG_FILE={{ galaxy_config_file }} /usr/local/bin/gxadmin galaxy cleanup 60"
-
+    - name: Install slurm-drmaa
+      package:
+        name: slurm-drmaa1
