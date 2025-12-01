@@ -34,6 +34,9 @@ galaxy_job_config:
       amqp_publish_retry_max_retries: 60
       galaxy_url: "https://{{ inventory_hostname }}"
       manager: _default_
+    pulsar_embedded:
+      load: galaxy.jobs.runners.pulsar:PulsarEmbeddedJobRunner
+      pulsar_config: "{{ galaxy_config_dir }}/pulsar_app.yml"
   handling:
     assign: ['db-skip-locked']
   execution:
@@ -47,6 +50,21 @@ galaxy_job_config:
         tpv_config_files:
           - https://gxy.io/tpv/db.yml
           - "{{ tpv_config_dir }}/tpv_rules_local.yml"
+      local_interactive_env:
+        runner: pulsar_embedded
+        params:
+          docker_enabled: true
+          docker_volumes: $defaults
+          docker_sudo: false
+          docker_net: bridge
+          docker_auto_rm: true
+          docker_set_user: ""
+          docker_run_extra_arguments: "-e NB_UID=$(id -u)"
+          require_container: true
+          container_monitor_result: callback
+        env:
+          - name: REQUESTS_CA_BUNDLE
+            value: /etc/ssl/certs/ca-certificates.crt
   resources:
     default: default
     groups:
@@ -58,6 +76,10 @@ galaxy_job_config:
     - id: testing
       environment: tpv_dispatcher
       resources: testing
+    - id: interactive_tool_ethercalc
+      environment: local_interactive_env
+    - id: interactive_tool_jupyter_notebook
+      environment: local_interactive_env
 
 galaxy_config:
   galaxy:
@@ -97,6 +119,11 @@ galaxy_config:
     celery_conf:
       result_backend: "redis://localhost:6379/0"
     enable_celery_tasks: true
+    # object store
+    object_store_config_file: "{{ galaxy_config_dir }}/object_store_conf.xml"
+    interactivetools_enable: true
+    interactivetools_map: "{{ gx_it_proxy_sessions }}"
+    galaxy_infrastructure_url: "https://{{ inventory_hostname }}/"
   gravity:
     process_manager: systemd
     galaxy_root: "{{ galaxy_root }}/server"
@@ -132,6 +159,12 @@ galaxy_config:
         pools:
           - job-handlers
           - workflow-schedulers
+    gx_it_proxy:
+      enable: true
+      port: 4002
+      sessions: "{{ gx_it_proxy_sessions }}"
+
+gx_it_proxy_sessions: "{{ galaxy_mutable_data_dir }}/interactivetools_map.sqlite"
 
 galaxy_job_config_file: "{{ galaxy_config_dir }}/galaxy.yml"
 
@@ -152,6 +185,12 @@ galaxy_config_templates:
     dest: "{{ galaxy_config.galaxy.dependency_resolvers_config_file }}"
   - src: templates/galaxy/config/job_resource_params_conf.xml.j2
     dest: "{{ galaxy_config.galaxy.job_resource_params_file }}"
+  - src: templates/galaxy/config/object_store_conf.xml.j2
+    dest: "{{ galaxy_config.galaxy.object_store_config_file }}"
+  - src: templates/galaxy/config/tool_conf_interactive.xml.j2
+    dest: "{{ galaxy_config_dir }}/tool_conf_interactive.xml"
+  - src: templates/galaxy/config/pulsar_app.yml.j2
+    dest: "{{ galaxy_config_dir }}/pulsar_app.yml"
 
 galaxy_extra_dirs:
   - /data
@@ -190,6 +229,7 @@ nginx_servers:
   - redirect-ssl
 nginx_ssl_servers:
   - galaxy
+  - galaxy-gxit-proxy
 nginx_enable_default_server: false
 nginx_conf_http:
   client_max_body_size: 1g
@@ -305,3 +345,15 @@ flower_ui_users:
 
 flower_environment_variables:
   GALAXY_CONFIG_FILE: "{{ galaxy_config_file }}"
+
+minio_server_datadirs: ["/minio-test"]
+minio_access_key: "my-access-key"
+minio_secret_key: "my-super-extra-top-secret-key"
+# Interactive Tools
+docker_install_compose: false
+docker_users:
+  - "{{ galaxy_user.name }}"
+
+galaxy_tool_config_files:
+  - "{{ galaxy_server_dir }}/config/tool_conf.xml.sample"
+  - "{{ galaxy_config_dir }}/tool_conf_interactive.xml"

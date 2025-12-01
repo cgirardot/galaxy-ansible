@@ -29,11 +29,19 @@
       package:
         name: ['tmpreaper']
       when: ansible_os_family == 'Debian'
+    - name: Create the second storage directory
+      file:
+        owner: galaxy
+        group: galaxy
+        path: /data2
+        state: directory
+        mode: '0755'
   roles:
     - galaxyproject.tusd
     - galaxyproject.repos
     - galaxyproject.slurm
     - usegalaxy_eu.apptainer
+    - atosatto.minio
     - galaxyproject.galaxy
     - usegalaxy_eu.tpv_auto_lint
  #   - role: galaxyproject.miniconda

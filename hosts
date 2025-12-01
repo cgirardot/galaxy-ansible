@@ -4,3 +4,6 @@ gat-12.eu.training.galaxyproject.eu ansible_connection=local ansible_user=ubuntu
 galaxyservers
 [pulsarservers]
 gat-12.eu.training.galaxyproject.eu ansible_user=ubuntu
+[sentryservers]
+gat-12.eu.training.galaxyproject.eu ansible_connection=local ansible_user=ubuntu
+

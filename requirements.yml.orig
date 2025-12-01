@@ -1,0 +1,44 @@
+# Galaxy, Postgres, Nginx
+- src: galaxyproject.galaxy
+  version: 0.12.1
+- src: galaxyproject.nginx
+  version: 0.7.1
+- src: galaxyproject.postgresql
+  version: 1.1.2
+- src: galaxyproject.postgresql_objects
+  version: 1.2.0
+- src: galaxyproject.miniconda
+  version: 0.3.4
+- src: usegalaxy_eu.certbot
+  version: 0.1.13
+- name: galaxyproject.tusd
+  version: 0.0.1
+# CVMFS Support
+- src: galaxyproject.cvmfs
+  version: 0.3.3
+# Singularity/Apptainer
+- src: usegalaxy_eu.apptainer
+  version: 0.0.3
+# SLURM as our DRM
+- src: galaxyproject.repos
+  version: 0.0.3
+- src: galaxyproject.slurm
+  version: 1.0.2
+# TPV Linting
+- name: usegalaxy_eu.tpv_auto_lint
+  version: 0.4.3
+# RabbitMQ for Pulsar
+- src: geerlingguy.docker
+  version: 6.1.0
+- src: usegalaxy_eu.rabbitmqserver
+  version: 1.4.4
+- src: galaxyproject.pulsar
+  version: 1.0.10
+# Celery, Redis, and Flower (dashboard)
+- name: geerlingguy.redis
+  version: 1.8.0
+- name: usegalaxy_eu.flower
+  version: 2.1.0
+- src: https://github.com/atosatto/ansible-minio.git
+  version: master
+  name: atosatto.minio

@@ -20,3 +20,5 @@ galaxy_job_metrics_plugins:
   - type: env
   - type: cgroup
   - type: hostname
+
+sentry_domain: "sentry.{{inventory_hostname}}"
